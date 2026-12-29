@@ -10,56 +10,34 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:#000;color:#ffd9a0;color-scheme:dark;overflow:hidden;font:17px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
-main{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
-#art{position:relative;min-height:0}
+main{position:relative;height:100%;display:grid;place-items:center}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-#song{display:grid;justify-items:center;padding-bottom:env(safe-area-inset-bottom,0px)}
-#song iframe{display:block;width:min(100%,300px);height:200px;border:0}
-button,p{position:absolute;inset-inline:0;margin:auto;width:max-content}
-#open{inset-block:0;height:52px;padding:0 30px;font-size:20px}
-#again{top:8px;height:44px;padding:0 20px;font-size:15px}
-p{bottom:18px}
-button{border:1px solid #a87848;border-radius:26px;background:#1b110a;color:inherit;font-family:inherit;cursor:pointer}
+button,p{position:absolute;inset-inline:0;margin:auto;width:max-content;bottom:max(18px,env(safe-area-inset-bottom,0px))}
+button{min-height:44px;padding:8px 22px;border:1px solid #a87848;border-radius:22px;background:#1b110a;color:inherit;font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-[hidden]{display:none!important}
-@media(orientation:landscape){main{grid-template:minmax(0,1fr)/minmax(0,1fr) auto}#song{align-items:end}#song iframe{width:240px}}
+[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-<div id="art">
 <video id="gift" src="gift.mp4" muted playsinline preload="auto" aria-label="فراشة زرقاء تبني باقة أقحوان بورق زهري وتحتها اسم دانيا بالذهبي"></video>
-<button id="open" type="button">افتحي الهدية</button>
-<button id="again" type="button" hidden>شوفيها من جديد</button>
-<p id="wait" role="status" hidden>لحظة…</p>
-</div>
-<div id="song" hidden></div>
+<p id="wait" role="status">لحظة…</p>
+<button id="play" type="button" hidden>افتحي الهدية</button>
 </main>
 <script>
 {
-  // Adele - Lovesong, played by YouTube's own player from its official upload
-  const SONG = 'SCr2nU3CLzE', FROM = 109;
-  const get = id => document.getElementById(id);
-  const video = get('gift'), open = get('open'), again = get('again'), wait = get('wait'), song = get('song');
-  const play = () => video.play().catch(() => { wait.hidden = true; again.hidden = false; });
+  const video = document.getElementById('gift');
+  const button = document.getElementById('play');
+  const wait = document.getElementById('wait');
+  const offer = text => { wait.hidden = true; button.textContent = text; button.hidden = false; };
+  const start = () => { button.hidden = true; video.play().catch(() => offer('افتحي الهدية')); };
 
-  // Browsers allow sound only after a tap, so the tap starts both
-  open.addEventListener('click', () => {
-    open.hidden = true;
-    const player = document.createElement('iframe');
-    player.title = 'Adele - Lovesong';
-    player.allow = 'autoplay; encrypted-media';
-    player.referrerPolicy = 'strict-origin-when-cross-origin';
-    player.src = `https://www.youtube.com/embed/${SONG}?autoplay=1&playsinline=1&rel=0&start=${FROM}`;
-    song.append(player);
-    song.hidden = false;
-    wait.hidden = false;
-    play();
-  });
-  again.addEventListener('click', () => { again.hidden = true; play(); });
-  video.addEventListener('playing', () => { wait.hidden = true; });
-  video.addEventListener('ended', () => { again.hidden = false; });
+  video.addEventListener('playing', () => { wait.hidden = true; button.hidden = true; });
+  video.addEventListener('ended', () => offer('شوفيها من جديد'));
   video.addEventListener('error', () => { wait.hidden = false; wait.textContent = 'ما انفتحت الهدية، جرّبي تحديث الصفحة'; });
+  button.addEventListener('click', start);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) offer('افتحي الهدية');
+  else start();
 }
 </script>
 </body>
