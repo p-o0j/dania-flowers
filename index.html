@@ -60,6 +60,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   document.addEventListener('click', () => {
     if (!button.hidden || (song.paused && !song.ended && !video.ended)) start();
   });
-  start();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    offer('افتحي الهدية');
+    song.play().catch(promptUser);
+  } else start();
 }</script>
 </body></html>
+
