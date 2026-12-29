@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>باقة لدانيا</title>
+<meta name="description" content="باقة أقحوان لدانيا">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="باقة لدانيا">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#000;color:#ffd9a0;color-scheme:dark;overflow:hidden;font:17px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+main{position:relative;height:100%;display:grid;place-items:center}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+button,p{position:absolute;inset-inline:0;margin:auto;width:max-content;bottom:max(18px,env(safe-area-inset-bottom,0px))}
+button{min-height:44px;padding:8px 22px;border:1px solid #a87848;border-radius:22px;background:#1b110a;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<video id="gift" src="gift.mp4" muted playsinline preload="auto" aria-label="فراشة زرقاء تبني باقة أقحوان بورق زهري وتحتها اسم دانيا بالذهبي"></video>
+<p id="wait" role="status">لحظة…</p>
+<button id="play" type="button" hidden>افتحي الهدية</button>
+</main>
+<script>
+{
+  const video = document.getElementById('gift');
+  const button = document.getElementById('play');
+  const wait = document.getElementById('wait');
+  const offer = text => { wait.hidden = true; button.textContent = text; button.hidden = false; };
+  const start = () => { button.hidden = true; video.play().catch(() => offer('افتحي الهدية')); };
+
+  video.addEventListener('playing', () => { wait.hidden = true; button.hidden = true; });
+  video.addEventListener('ended', () => offer('شوفيها من جديد'));
+  video.addEventListener('error', () => { wait.hidden = false; wait.textContent = 'ما انفتحت الهدية، جرّبي تحديث الصفحة'; });
+  button.addEventListener('click', start);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) offer('افتحي الهدية');
+  else start();
+}
+</script>
+</body>
+</html>
