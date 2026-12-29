@@ -20,6 +20,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </head>
 <body>
 <main>
+<audio id="song" src="dania.m4a" preload="auto"></audio>
 <video id="gift" src="gift.mp4" muted playsinline preload="auto" aria-label="فراشة زرقاء تبني باقة أقحوان بورق زهري وتحتها اسم دانيا بالذهبي"></video>
 <p id="wait" role="status">لحظة…</p>
 <button id="play" type="button" hidden>افتحي الهدية</button>
@@ -30,15 +31,35 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   const button = document.getElementById('play');
   const wait = document.getElementById('wait');
   const offer = text => { wait.hidden = true; button.textContent = text; button.hidden = false; };
-  const start = () => { button.hidden = true; video.play().catch(() => offer('افتحي الهدية')); };
-
-  video.addEventListener('playing', () => { wait.hidden = true; button.hidden = true; });
-  video.addEventListener('ended', () => offer('شوفيها من جديد'));
-  video.addEventListener('error', () => { wait.hidden = false; wait.textContent = 'ما انفتحت الهدية، جرّبي تحديث الصفحة'; });
-  button.addEventListener('click', start);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) offer('افتحي الهدية');
-  else start();
-}
-</script>
-</body>
-</html>
+  const song = document.getElementById('song');
+  function promptUser() {
+    if (video.error) return;
+    if (video.ended) return offer('شوفيها من جديد');
+    if (video.paused) return offer('افتحي الهدية');
+    if (song.paused && !song.ended && !song.error) return offer('شغّلي الصوت');
+    button.hidden = true;
+  }
+  function start() {
+    button.hidden = true;
+    if (video.ended) {
+      video.currentTime = 0;
+      song.currentTime = 0;
+    }
+    song.play().catch(promptUser);
+    video.play().catch(() => { song.pause(); promptUser(); });
+  }
+  video.addEventListener('playing', () => { wait.hidden = true; promptUser(); });
+  song.addEventListener('playing', promptUser);
+  video.addEventListener('ended', promptUser);
+  video.addEventListener('error', () => {
+    song.pause();
+    button.hidden = true;
+    wait.hidden = false;
+    wait.textContent = 'ما انفتحت الهدية، جرّبي تحديث الصفحة';
+  });
+  document.addEventListener('click', () => {
+    if (!button.hidden || (song.paused && !song.ended && !video.ended)) start();
+  });
+  start();
+}</script>
+</body></html>
